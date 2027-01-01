@@ -8,9 +8,8 @@ only the entry point and build differ.
 ## Tested
 | | |
 |---|---|
-| Console | PS5, firmware **13.42** |
+| Console | PS5, firmware **13.42** and **14.42** (14.42 needs a newer payload SDK, see Build) |
 | Game | Skylanders **Trap Team** (`CUSA00697`): the game accepts the virtual portal, and figures can be loaded and removed from the web UI |
-| Partly tested | firmware **14.42**: starts and serves the web UI; hooking a game is not tested yet (needs a payload SDK with 14.42 support, see Build) |
 | Not tested | Swap Force (`CUSA00019`, configured in the sample ini), other regions' CUSA ids, other Skylanders titles |
 
 ## Run
@@ -117,7 +116,7 @@ The trace keeps its first 32 events (handshake) and then rotates, so the last ~6
 | Part | State |
 |---|---|
 | Portal protocol, hook blob, injector, API, daemon | tested on host (`make test`, ASan/UBSan) |
-| `plugin/*`, `CMakeLists.txt` | builds with the PS5 toolchain; runs on a PS5 (firmware 13.42) with Trap Team |
+| `plugin/*`, `CMakeLists.txt` | builds with the PS5 toolchain; runs on a PS5 (firmware 13.42 and 14.42) with Trap Team |
 
 ## Known gaps
 * Interrupt-OUT audio: after `M` turns the speaker on, interrupt-OUT packets are dropped if the game has never sent a
