@@ -160,6 +160,7 @@ int main() {
     sky_config_parse(&g_cfg, cfgtext);
     if (g_cfg.n_titles == 0) {
         logmsg(nullptr, "no title= lines in " CFG_PATH "; nothing to do");
+        notify("SkyPortal: no title= lines in " CFG_PATH "; not starting");
         return 1;
     }
 

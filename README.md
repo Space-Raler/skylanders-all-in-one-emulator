@@ -8,7 +8,7 @@ only the entry point and build differ.
 ## Tested
 | | |
 |---|---|
-| Console | PS5, firmware **13.42** |
+| Console | PS5, firmware **13.42** and **14.42** (14.42 needs a newer payload SDK, see Build) |
 | Game | Skylanders **Trap Team** (`CUSA00697`): the game accepts the virtual portal, and figures can be loaded and removed from the web UI |
 | Not tested | Swap Force (`CUSA00019`, configured in the sample ini), other regions' CUSA ids, other Skylanders titles |
 
@@ -68,6 +68,9 @@ export PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk      # example path
 export ETAHEN_SDK=~/etaHEN-SDK                   # only for libhijacker (headers + libhijacker.a); build that SDK once first
 cmake --preset ps5 && cmake --build --preset ps5     # -> build-ps5/bin/skyportal.elf
 ```
+The payload SDK decides which firmwares the ELF starts on. 14.42 needs ps5-payload-sdk commit `dfcd88c` (2026-12-18) or later;
+release v0.50 stops at 14.22.
+
 `prebuilt/hook_blob.h` and `prebuilt/web_ui.h` are committed; after changing `hook/`, `src/sky_portal.c`,
 `include/sky_hooks.h` or `web/` run `make prebuilt`, then rebuild (`touch plugin/main_payload.cpp src/injector.c`
 first if the ELF looks stale). Host checks: `make test`, `make demo && build/host_demo`, `tools/syntax_check_ps5.sh`.
@@ -105,6 +108,7 @@ The trace keeps its first 32 events (handshake) and then rotates, so the last ~6
   was `AllocTransfer` returning NULL when its first argument was non-zero, so no transfer was ever usable; it now
   ignores that argument.
 * **Black screen after relaunching**: the hook landed too early; raise `settle_ms`.
+* **Toast says `no title= lines`**: `/data/skylanders/skyportal.ini` is missing or lists no games; copy `config/skyportal.ini` there.
 * **No "game hooked" toast**: read the last lines of the log; hook failures are only logged.
 * **Figure missing from the web UI dropdown**: the figure list reply is limited to about 5 KB (roughly 180 names).
 
@@ -112,7 +116,7 @@ The trace keeps its first 32 events (handshake) and then rotates, so the last ~6
 | Part | State |
 |---|---|
 | Portal protocol, hook blob, injector, API, daemon | tested on host (`make test`, ASan/UBSan) |
-| `plugin/*`, `CMakeLists.txt` | builds with the PS5 toolchain; runs on a PS5 (firmware 13.42) with Trap Team |
+| `plugin/*`, `CMakeLists.txt` | builds with the PS5 toolchain; runs on a PS5 (firmware 13.42 and 14.42) with Trap Team |
 
 ## Known gaps
 * Interrupt-OUT audio: after `M` turns the speaker on, interrupt-OUT packets are dropped if the game has never sent a
